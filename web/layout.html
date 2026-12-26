@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{TITLE}} | Campus Return Desk</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Campus Return Desk home">
+        <span class="brand-mark" aria-hidden="true">↗</span>
+        <span>Campus<br><strong>Return Desk</strong></span>
+      </a>
+      <p class="side-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <a class="{{DASHBOARD_CLASS}}" href="/"><span aria-hidden="true">▦</span> Overview</a>
+        <a class="{{NEW_CLASS}}" href="/new"><span aria-hidden="true">＋</span> New report</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-symbol">⌁</span>
+        <p>Every lead starts with a report.</p>
+        <small>Review possible matches with the owner before returning an item.</small>
+      </div>
+      <div class="sidebar-foot">GROUP 12 · CAMPUS DESK</div>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar">
+        <span class="topbar-title">Lost &amp; found / {{TITLE}}</span>
+        <span class="topbar-right"><span class="live-dot"></span> Local C++ server</span>
+      </header>
+      <main class="content">{{BODY}}</main>
+      <footer class="footer">Campus Return Desk <span>Built for careful handoffs.</span></footer>
+    </div>
+  </div>
+</body>
+</html>
