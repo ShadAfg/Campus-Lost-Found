@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.10)
+project(CampusLostFound LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(campus_lost_found main.cpp Core.cpp)
+add_executable(campus_lost_found_tests tests.cpp Core.cpp)
+enable_testing()
+add_test(NAME core_tests COMMAND campus_lost_found_tests)

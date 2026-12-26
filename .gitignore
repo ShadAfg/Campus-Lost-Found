@@ -1,0 +1,7 @@
+# Build products and local report data
+build/
+*.exe
+*.o
+*.obj
+lost_data.txt
+found_data.txt
