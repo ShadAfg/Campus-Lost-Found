@@ -2,6 +2,8 @@
 
 A C++17 lost and found application for Group 12. It has both a console interface and an HTML/CSS browser interface served by a local C++ backend. The shared core uses two manually managed doubly linked lists, a 101-bucket polynomial hash table with separate chaining, a pointer-based FIFO intake queue, deterministic 100-point matching, and stable merge sort. No external database is needed.
 
+Start with the [file engineering flow](FILE_FLOW.md) to see how every file in the ZIP connects. The [DSA engineering flow](docs/ENGINEERING_FLOW.md) explains the data path, scoring rules, time costs, and a viva demonstration sequence.
+
 ## Build and run
 
 With GCC or MinGW from this folder:

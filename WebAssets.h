@@ -10,7 +10,7 @@ inline const std::string LAYOUT_HTML = []{
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>{{TITLE}} | PAF-IAST Lost &amp; Found</title>
+  <title>{{TITLE}} | PAF-IAST Lost and Found</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -18,7 +18,7 @@ inline const std::string LAYOUT_HTML = []{
     <aside class="sidebar">
       <a class="brand" href="/" aria-label="PAF-IAST Lost and Found home">
         <span class="brand-mark" aria-hidden="true">P</span>
-        <span>PAF-IAST<br><strong>Lost &amp; Found</strong></span>
+        <span>PAF-IAST<br><strong>Lost and Found</strong></span>
       </a>
       <p class="side-label">WORKSPACE</p>
       <nav aria-label="Main navigation">
@@ -38,7 +38,7 @@ inline const std::string LAYOUT_HTML = []{
         <span class="topbar-right"><span class="live-dot"></span> Local C++ server</span>
       </header>
       <main class="content">{{BODY}}</main>
-      <footer class="footer">PAF-IAST Lost &amp; Found <span>Built for careful handoffs.</span></footer>
+      <footer class="footer">PAF-IAST Lost and Found <span>Built for careful handoffs.</span></footer>
     </div>
   </div>
 </body>

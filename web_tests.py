@@ -60,7 +60,7 @@ def main():
         try:
             _, home = request(base, "/")
             assert "The campus ledger" in home
-            assert "PAF-IAST Lost &amp; Found" in home
+            assert "PAF-IAST Lost and Found" in home
             assert "grid-template-columns" in request(base, "/styles.css")[1]
             _, form = request(base, "/new")
             assert "STC - 1st floor" in form and "STC - 2nd floor" in form

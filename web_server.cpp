@@ -440,7 +440,7 @@ int main(int argc, char** argv) {
         if (res.status == 404) errorPage(res, 404, "Page not found", "There is nothing at this address.");
     });
 
-    std::cout << "PAF-IAST Lost & Found is running at http://127.0.0.1:" << port << "\n"
+    std::cout << "PAF-IAST Lost and Found is running at http://127.0.0.1:" << port << "\n"
               << "Run it from the project directory so data files can be found.\n"
               << "Press Ctrl+C to stop.\n";
     if (!server.listen("127.0.0.1", port)) {
