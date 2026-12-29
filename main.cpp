@@ -113,7 +113,7 @@ int main() {
     Catalog catalog;
     std::string error;
     if (!catalog.load(".", error)) std::cout << "Data load error: " << error << '\n';
-    std::cout << "Campus Lost and Found Matcher | Group 12\n";
+    std::cout << "PAF-IAST Lost and Found | Group 12\n";
     for (;;) {
         std::cout << "\n1 Add report  2 Catalog  3 Find ID  4 Search  5 Matches\n"
                   << "6 Update status  7 Delete  8 Statistics  9 Save\n"

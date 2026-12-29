@@ -60,20 +60,26 @@ def main():
         try:
             _, home = request(base, "/")
             assert "The campus ledger" in home
+            assert "PAF-IAST Lost &amp; Found" in home
             assert "grid-template-columns" in request(base, "/styles.css")[1]
             _, form = request(base, "/new")
+            assert "STC - 1st floor" in form and "STC - 2nd floor" in form
+            assert "STC - 3rd floor" not in form and "C1 - 5th floor" in form
+            assert "A2 - 5th floor" in form and "B2 - 5th floor" in form
             csrf = re.search(r"name='csrf' value='([^']+)'", form).group(1)
             assert len(csrf) >= 32
 
             report = dict(
                 csrf=csrf, type="L", itemName="Casio Calculator",
                 category="Electronics", color="Black",
-                description="Scientific calculator", location="Library",
+                description="Scientific calculator", location="A1 - 2nd floor",
+                locationDetail="Room 204",
                 date="2026-12-10", studentName="Alice",
                 contact="alice@example.edu",
             )
             url, page = request(base, "/reports", report)
             assert url.endswith("/report/L101?created=1") and "Casio Calculator" in page
+            assert "A1 - 2nd floor - Room 204" in page
             report.update(type="F", date="2026-12-11", studentName="Bob")
             url, page = request(base, "/reports", report)
             assert url.endswith("/report/F101?created=1")
@@ -91,6 +97,21 @@ def main():
                 raise AssertionError("Date validation failed")
             except urllib.error.HTTPError as error:
                 assert error.code == 400
+            try:
+                request(base, "/reports", {**report, "location": "C3 - 1st floor"})
+                raise AssertionError("Unknown campus area accepted")
+            except urllib.error.HTTPError as error:
+                assert error.code == 400
+            try:
+                request(base, "/reports", {**report, "location": "OTHER", "otherLocation": ""})
+                raise AssertionError("Blank other campus area accepted")
+            except urllib.error.HTTPError as error:
+                assert error.code == 400
+            url, page = request(base, "/reports", {
+                **report, "type": "L", "location": "OTHER", "otherLocation": "Library",
+                "locationDetail": "Front desk",
+            })
+            assert url.endswith("/report/L102?created=1") and "Library - Front desk" in page
         finally:
             stop_server(process)
 

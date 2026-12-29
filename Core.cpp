@@ -173,6 +173,23 @@ static std::set<std::string> tokens(const std::string& text) {
     return result;
 }
 
+static std::set<std::string> locationTokens(const std::string& text) {
+    std::set<std::string> result = tokens(text);
+    for (const char* generic : {"floor", "level", "block", "room", "area",
+                                "1st", "2nd", "3rd", "4th", "5th"})
+        result.erase(generic);
+    return result;
+}
+
+static std::string campusArea(const std::string& text) {
+    std::istringstream in(normalize(text));
+    std::string first;
+    in >> first;
+    for (const char* area : {"stc", "a1", "a2", "b1", "b2", "c1", "c2"})
+        if (first == area) return first;
+    return "";
+}
+
 static bool tokenSimilar(const std::string& a, const std::string& b) {
     return a == b || (a.size() >= 4 && b.size() >= 4 && a.compare(0, 4, b, 0, 4) == 0);
 }
@@ -229,7 +246,12 @@ MatchResult Matcher::score(const Report& target, const ItemNode* candidate) {
 
     const std::string locA = normalize(target.location), locB = normalize(other.location);
     if (locA == locB) result.breakdown[4] = 10;
-    else if (overlap(tokens(locA), tokens(locB)) > 0) result.breakdown[4] = 6;
+    else {
+        const std::string areaA = campusArea(target.location);
+        const std::string areaB = campusArea(other.location);
+        if (!areaA.empty() && !areaB.empty()) result.breakdown[4] = areaA == areaB ? 6 : 0;
+        else if (overlap(locationTokens(locA), locationTokens(locB)) > 0) result.breakdown[4] = 6;
+    }
 
     const Date& lostDate = target.type == 'L' ? target.date : other.date;
     const Date& foundDate = target.type == 'F' ? target.date : other.date;

@@ -1,4 +1,4 @@
-# Campus Lost and Found Matcher
+# PAF-IAST Lost and Found Matcher
 
 A C++17 lost and found application for Group 12. It has both a console interface and an HTML/CSS browser interface served by a local C++ backend. The shared core uses two manually managed doubly linked lists, a 101-bucket polynomial hash table with separate chaining, a pointer-based FIFO intake queue, deterministic 100-point matching, and stable merge sort. No external database is needed.
 
@@ -36,6 +36,8 @@ On Linux or macOS, omit `-lws2_32` and name the output `campus_lost_found_web`.
 With CMake, run `./build/campus_lost_found_web` (or `.\build\campus_lost_found_web.exe` on Windows) after building. Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Use `--port 8081` if port 8080 is taken. Run from the folder where you want data saved. The server listens only on this computer; GitHub does not host a public copy of this C++ server. Every create, status update, and deletion saves the same `lost_data.txt` and `found_data.txt` files used by the console app. Do not run both interfaces at the same time against the same files. Opening `web/layout.html` directly in a browser will not run the application.
 
 The `sample_data/` folder has fictional demo reports. To load them, copy its two `.txt` files into the folder where you start the server, then restart the server. Keep your own data files backed up before replacing them.
+
+The web report form offers STC floors 1–2 and floors 1–5 in A1, A2, B1, B2, C1, and C2. Choose **Other campus area** for libraries, cafeterias, or places outside those blocks. An optional room or landmark is stored with the selected location. Existing reports with free-text locations still load and display.
 
 Run the program from the folder where you want its data files. It loads `lost_data.txt` and `found_data.txt` from the current working directory when present and saves both on exit or menu option 9. The files are pipe delimited and escape pipes, backslashes, and line breaks in fields. IDs start at `L101` and `F101`, continue after reload, and are never reused in the same session.
 

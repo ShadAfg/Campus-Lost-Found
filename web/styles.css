@@ -28,7 +28,7 @@ button { cursor: pointer; }
 .sidebar { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; min-height: 650px; padding: 37px 22px 26px; background: var(--navy-deep); color: #e7f1f3; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 7px; font-size: 14px; line-height: 1.13; letter-spacing: -.02em; }
 .brand strong { font-size: 18px; letter-spacing: -.05em; }
-.brand-mark { display: grid; place-items: center; width: 43px; height: 43px; border: 1px solid rgba(255,255,255,.32); border-radius: 13px; color: var(--gold); font: 29px Georgia, serif; }
+.brand-mark { display: grid; place-items: center; width: 43px; height: 43px; border: 1px solid rgba(255,255,255,.32); border-radius: 13px; color: var(--gold); font: 27px Georgia, serif; }
 .side-label { margin: 67px 13px 13px; color: #7f9bac; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
 .sidebar nav { display: grid; gap: 7px; }
 .nav-link { display: flex; align-items: center; gap: 15px; padding: 12px 14px; border-radius: 10px; color: #a9bfca; font-weight: 700; transition: background .2s, color .2s, transform .2s; }
@@ -154,6 +154,7 @@ tbody tr:hover { background: #f9fbfb; }
 .form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: #5994af; box-shadow: 0 0 0 3px #dceff5; }
 .form-field small { color: #94a1ac; font-size: 10px; }
 .form-field.wide { margin-top: 23px; }
+.form-field.location-field { grid-column: 1 / -1; }
 .form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 26px; padding: 12px 0 30px; }
 .text-link { color: #788b99; font-size: 12px; font-weight: 800; }
 .text-link:hover { text-decoration: underline; }

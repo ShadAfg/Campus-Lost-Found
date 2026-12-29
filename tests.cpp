@@ -28,6 +28,20 @@ int main() {
     assert(!parseDate("10-12-2026 extra", date));
     assert(normalize(" Black,  CASIO--Calculator! ") == "black casio calculator");
 
+    Report locationTarget = sample('L', "Calculator");
+    ItemNode locationCandidate;
+    locationCandidate.report = sample('F', "Calculator");
+    locationTarget.location = "A1 - 2nd floor";
+    locationCandidate.report.location = "A1 - 4th floor";
+    assert(Matcher::score(locationTarget, &locationCandidate).breakdown[4] == 6);
+    locationCandidate.report.location = "B2 - 2nd floor";
+    assert(Matcher::score(locationTarget, &locationCandidate).breakdown[4] == 0);
+    locationTarget.location = "A1 - 2nd floor - Room 204";
+    locationCandidate.report.location = "B2 - 2nd floor - Room 204";
+    assert(Matcher::score(locationTarget, &locationCandidate).breakdown[4] == 0);
+    locationCandidate.report.location = locationTarget.location;
+    assert(Matcher::score(locationTarget, &locationCandidate).breakdown[4] == 10);
+
     Catalog c;
     c.enqueue(sample('L', "Casio Scientific Calculator"));
     c.enqueue(sample('L', "Second item"));

@@ -188,8 +188,51 @@ std::string input(const std::string& label, const std::string& name, const std::
     return html + "</label>";
 }
 
+std::string floorName(int floor) {
+    const char* names[] = {"", "1st", "2nd", "3rd", "4th", "5th"};
+    return names[floor];
+}
+
+std::string trimSpace(const std::string& value) {
+    const std::size_t first = value.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return "";
+    return value.substr(first, value.find_last_not_of(" \t\r\n") - first + 1);
+}
+
+bool allowedLocation(const std::string& choice) {
+    for (const char* area : {"STC", "A1", "A2", "B1", "B2", "C1", "C2"}) {
+        const int floors = std::string(area) == "STC" ? 2 : 5;
+        for (int floor = 1; floor <= floors; ++floor)
+            if (choice == std::string(area) + " - " + floorName(floor) + " floor") return true;
+    }
+    return false;
+}
+
+std::string locationSelect(const std::string& choice) {
+    std::ostringstream out;
+    out << "<label class='form-field location-field'><span>Campus area and floor <b>*</b></span>"
+        << "<select name='location' required><option value=''" << (choice.empty() ? " selected" : "")
+        << ">Choose an area and floor</option>";
+    for (const char* area : {"STC", "A1", "A2", "B1", "B2", "C1", "C2"}) {
+        out << "<optgroup label='" << area << "'>";
+        const int floors = std::string(area) == "STC" ? 2 : 5;
+        for (int floor = 1; floor <= floors; ++floor) {
+            const std::string value = std::string(area) + " - " + floorName(floor) + " floor";
+            out << "<option value='" << value << "'" << (choice == value ? " selected" : "")
+                << ">" << value << "</option>";
+        }
+        out << "</optgroup>";
+    }
+    out << "<option value='OTHER'" << (choice == "OTHER" ? " selected" : "")
+        << ">Other campus area</option></select>"
+        << "<small>STC has floors 1–2; A1, A2, B1, B2, C1, and C2 have floors 1–5.</small></label>";
+    return out.str();
+}
+
 std::string newReport(const Report& r, const std::string& dateValue,
-                      const std::string& error, const std::string& csrf) {
+                      const std::string& error, const std::string& csrf,
+                      const std::string& locationChoice = "", const std::string& otherLocation = "",
+                      const std::string& locationDetail = "") {
     std::ostringstream out;
     out << "<div class='page-head'><a class='back-link' href='/'>← Back to overview</a><p class='eyebrow eyebrow-dark'>A NEW TRAIL STARTS HERE</p>"
         << "<h1>File a report<span class='period'>.</span></h1><p>Specific details make a good match easier to spot. Fields marked * are required.</p></div>";
@@ -209,7 +252,9 @@ std::string newReport(const Report& r, const std::string& dateValue,
         << escape(r.description) << "</textarea><small>Avoid sharing passwords or other secrets.</small></label></section>"
         << "<section class='form-panel'><div class='panel-heading'><span class='step'>02</span><div><h2>Where and who?</h2>"
         << "<p>Give a location and a way to follow up.</p></div></div><div class='form-grid'>"
-        << input("Campus location", "location", r.location, true, "text", "Building, floor, or nearby landmark")
+        << locationSelect(locationChoice)
+        << input("Other campus area", "otherLocation", otherLocation, false, "text", "Fill this only when you choose Other campus area")
+        << input("Room or landmark", "locationDetail", locationDetail, false, "text", "Optional detail, for example Room 204")
         << input("Your name", "studentName", r.studentName, true)
         << input("Contact", "contact", r.contact, true, "text", "Email or phone for the campus desk")
         << "</div></section><div class='form-actions'><a class='text-link' href='/'>Cancel</a>"
@@ -321,13 +366,25 @@ int main(int argc, char** argv) {
         r.type = type.size() == 1 ? type[0] : '?';
         r.itemName = field(req, "itemName"); r.category = field(req, "category");
         r.color = field(req, "color"); r.description = field(req, "description");
-        r.location = field(req, "location"); r.studentName = field(req, "studentName");
+        const std::string locationChoice = field(req, "location");
+        const std::string otherLocation = field(req, "otherLocation");
+        const std::string locationDetail = field(req, "locationDetail");
+        r.studentName = field(req, "studentName");
         r.contact = field(req, "contact");
         const std::string date = field(req, "date");
         std::string validation;
-        if (!readIsoDate(date, r.date)) validation = "Enter a valid calendar date.";
-        else validateReport(r, validation);
-        if (!validation.empty()) { page(res, newReport(r, date, validation, csrf), 400); return; }
+        if (allowedLocation(locationChoice)) r.location = locationChoice;
+        else if (locationChoice == "OTHER" && !trimSpace(otherLocation).empty())
+            r.location = trimSpace(otherLocation);
+        else validation = "Choose a campus area and floor, or enter another campus area.";
+        if (!r.location.empty() && !trimSpace(locationDetail).empty())
+            r.location += " - " + trimSpace(locationDetail);
+        if (validation.empty() && !readIsoDate(date, r.date)) validation = "Enter a valid calendar date.";
+        else if (validation.empty()) validateReport(r, validation);
+        if (!validation.empty()) {
+            page(res, newReport(r, date, validation, csrf, locationChoice, otherLocation, locationDetail), 400);
+            return;
+        }
         std::lock_guard<std::mutex> lock(catalogMutex);
         catalog.enqueue(r);
         std::vector<std::string> errors;
@@ -383,7 +440,7 @@ int main(int argc, char** argv) {
         if (res.status == 404) errorPage(res, 404, "Page not found", "There is nothing at this address.");
     });
 
-    std::cout << "Campus Return Desk is running at http://127.0.0.1:" << port << "\n"
+    std::cout << "PAF-IAST Lost & Found is running at http://127.0.0.1:" << port << "\n"
               << "Run it from the project directory so data files can be found.\n"
               << "Press Ctrl+C to stop.\n";
     if (!server.listen("127.0.0.1", port)) {
