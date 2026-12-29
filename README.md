@@ -20,7 +20,9 @@ cmake --build build
 
 ### Browser interface
 
-The web server renders `web/layout.html`, serves `web/styles.css`, and handles report forms entirely in C++. It uses a pinned copy of [cpp-httplib](https://github.com/yhirose/cpp-httplib) v0.18.7 under `third_party/` (MIT license). There is no JavaScript framework or separate service.
+The web server handles report forms entirely in C++. Its HTML and CSS are embedded in `WebAssets.h`, so the executable runs without separate web files. The editable sources remain in `web/layout.html` and `web/styles.css`; after changing them, run `python tools/embed_assets.py` before rebuilding. The CI test checks that the embedded copy matches. The server uses a pinned copy of [cpp-httplib](https://github.com/yhirose/cpp-httplib) v0.18.7 under `third_party/` (MIT license). There is no JavaScript framework or separate service.
+
+**Windows ZIP download:** extract the complete ZIP, then double-click `start_web_windows.cmd`. It uses the included executable when present and opens your browser at [http://127.0.0.1:8080](http://127.0.0.1:8080). A source-only GitHub download builds the executable first if MinGW `g++` is installed. Keep the server window open while using the site.
 
 On Windows with MinGW, build and start from the project folder:
 
@@ -31,7 +33,9 @@ g++ -std=c++17 -O2 -Wall -Wextra -pedantic web_server.cpp Core.cpp -lws2_32 -o c
 
 On Linux or macOS, omit `-lws2_32` and name the output `campus_lost_found_web`.
 
-With CMake, run `./build/campus_lost_found_web` (or `.\build\campus_lost_found_web.exe` on Windows) after building. Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Use `--port 8081` if port 8080 is taken. Run from the project folder or CMake `build` folder so the `web/` assets are available. The server listens only on this computer. Every create, status update, and deletion saves the same `lost_data.txt` and `found_data.txt` files used by the console app. Do not run both interfaces at the same time against the same files.
+With CMake, run `./build/campus_lost_found_web` (or `.\build\campus_lost_found_web.exe` on Windows) after building. Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Use `--port 8081` if port 8080 is taken. Run from the folder where you want data saved. The server listens only on this computer; GitHub does not host a public copy of this C++ server. Every create, status update, and deletion saves the same `lost_data.txt` and `found_data.txt` files used by the console app. Do not run both interfaces at the same time against the same files. Opening `web/layout.html` directly in a browser will not run the application.
+
+The `sample_data/` folder has fictional demo reports. To load them, copy its two `.txt` files into the folder where you start the server, then restart the server. Keep your own data files backed up before replacing them.
 
 Run the program from the folder where you want its data files. It loads `lost_data.txt` and `found_data.txt` from the current working directory when present and saves both on exit or menu option 9. The files are pipe delimited and escape pipes, backslashes, and line breaks in fields. IDs start at `L101` and `F101`, continue after reload, and are never reused in the same session.
 
@@ -60,4 +64,4 @@ g++ -std=c++17 -O2 -Wall -Wextra -pedantic tests.cpp Core.cpp -o campus_lost_fou
 
 Tests cover valid and invalid dates, normalization, FIFO IDs, hash lookup and deletion, score breakdown, stable tie order, status filtering, persistence including escaped text, counter restoration, and a 1,000-report dataset.
 
-For the browser flow, run `python web_tests.py .\campus_lost_found_web.exe web` after building. The test launches its own local server and checks report creation, ranked matches, search, status changes, deletion, reload, invalid dates, and CSRF protection. CMake/CTest also runs it automatically when Python is available.
+For the browser flow, run `python web_tests.py .\campus_lost_found_web.exe` after building. The test launches its own local server without separate assets and checks report creation, ranked matches, search, status changes, deletion, reload, invalid dates, and CSRF protection. CMake/CTest also runs it automatically when Python is available.

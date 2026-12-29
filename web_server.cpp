@@ -1,4 +1,5 @@
 #include "Core.h"
+#include "WebAssets.h"
 #include "third_party/httplib.h"
 
 #include <fstream>
@@ -74,10 +75,7 @@ std::string badge(const std::string& status) {
 }
 
 std::string shell(const std::string& title, const std::string& active, const std::string& body) {
-    std::ifstream in("web/layout.html", std::ios::binary);
-    std::ostringstream content;
-    content << in.rdbuf();
-    std::string html = content.str();
+    std::string html = LAYOUT_HTML;
     auto replace = [&](const std::string& key, const std::string& value) {
         std::size_t pos = 0;
         while ((pos = html.find(key, pos)) != std::string::npos) {
@@ -293,10 +291,6 @@ int main(int argc, char** argv) {
         if (port < 1 || port > 65535) { std::cerr << "Port must be 1-65535.\n"; return 1; }
     } else if (argc != 1) { std::cerr << "Usage: campus_lost_found_web [--port NUMBER]\n"; return 1; }
 
-    if (!std::ifstream("web/layout.html") || !std::ifstream("web/styles.css")) {
-        std::cerr << "Missing web/layout.html or web/styles.css in the current directory.\n";
-        return 1;
-    }
     Catalog catalog;
     std::string error;
     if (!catalog.load(".", error)) { std::cerr << "Data load error: " << error << '\n'; return 1; }
@@ -305,12 +299,8 @@ int main(int argc, char** argv) {
     httplib::Server server;
     server.set_payload_max_length(16 * 1024);
     server.Get("/styles.css", [](const httplib::Request&, httplib::Response& res) {
-        std::ifstream in("web/styles.css", std::ios::binary);
-        if (!in) { res.status = 404; return; }
-        std::ostringstream content;
-        content << in.rdbuf();
         res.set_header("X-Content-Type-Options", "nosniff");
-        res.set_content(content.str(), "text/css; charset=utf-8");
+        res.set_content(STYLES_CSS, "text/css; charset=utf-8");
     });
     server.Get("/", [&](const httplib::Request& req, httplib::Response& res) {
         std::lock_guard<std::mutex> lock(catalogMutex);
@@ -394,7 +384,7 @@ int main(int argc, char** argv) {
     });
 
     std::cout << "Campus Return Desk is running at http://127.0.0.1:" << port << "\n"
-              << "Run it from the project directory so web/styles.css and data files can be found.\n"
+              << "Run it from the project directory so data files can be found.\n"
               << "Press Ctrl+C to stop.\n";
     if (!server.listen("127.0.0.1", port)) {
         std::cerr << "Could not start server on port " << port << ".\n";

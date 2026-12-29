@@ -3,5 +3,5 @@ build/
 *.exe
 *.o
 *.obj
-lost_data.txt
-found_data.txt
+/lost_data.txt
+/found_data.txt

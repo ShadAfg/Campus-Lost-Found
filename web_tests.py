@@ -1,7 +1,6 @@
 """End-to-end smoke test of the local C++ web server (standard library only)."""
 
 import re
-import shutil
 import socket
 import subprocess
 import sys
@@ -53,10 +52,8 @@ def stop_server(process):
 
 def main():
     executable = Path(sys.argv[1]).resolve()
-    web_dir = Path(sys.argv[2]).resolve()
     with tempfile.TemporaryDirectory(prefix="campus-web-test-") as temp:
         directory = Path(temp)
-        shutil.copytree(web_dir, directory / "web")
         port = free_port()
         base = f"http://127.0.0.1:{port}"
         process = start_server(executable, directory, port)

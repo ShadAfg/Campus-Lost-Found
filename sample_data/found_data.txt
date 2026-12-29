@@ -1,0 +1,3 @@
+F101|F|Scientific Calculator|Electronics|Black|Casio calculator with sticker|Library|Library Desk|desk@example.com|ACTIVE|15-12-2026
+F102|F|Bottle|Accessories|Blue|Steel bottle with a dent|Cafeteria|Security Office|security@example.com|ACTIVE|15-12-2026
+F103|F|Calculator|Stationery|Grey|Basic pocket calculator|Exam Hall|Exam Office|exam@example.com|ACTIVE|17-12-2026
